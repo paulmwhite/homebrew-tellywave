@@ -1,0 +1,67 @@
+name: Bottle comskip
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  bottle:
+    runs-on: macos-26
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      FORMULA: paulmwhite/tellywave/comskip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tap this repository
+        run: |
+          brew update
+          brew tap paulmwhite/tellywave "$GITHUB_WORKSPACE"
+          brew trust --tap paulmwhite/tellywave
+
+      - name: Build and test
+        run: |
+          brew install --build-bottle "$FORMULA"
+          brew test "$FORMULA"
+
+      - name: Bottle
+        run: |
+          version=$(brew info --json=v2 "$FORMULA" | jq -r '.formulae[0].versions.stable')
+          release="comskip-$version"
+          brew bottle --json \
+            --root-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$release" \
+            "$FORMULA"
+          json=$(echo comskip--*.bottle.json)
+          local_file=$(jq -r '.[].bottle.tags[].local_filename' "$json")
+          upload_file=$(jq -r '.[].bottle.tags[].filename' "$json")
+          mv "$local_file" "$upload_file"
+          {
+            echo "RELEASE=$release"
+            echo "UPLOAD_FILE=$upload_file"
+            echo "BOTTLE_JSON=$json"
+          } >>"$GITHUB_ENV"
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$RELEASE" >/dev/null 2>&1; then
+            gh release create "$RELEASE" --title "$RELEASE bottles" \
+              --notes "Prebuilt comskip bottles for Homebrew."
+          fi
+          gh release upload "$RELEASE" "$UPLOAD_FILE" --clobber
+
+      - name: Print the bottle block
+        run: |
+          brew bottle --merge --write --no-commit "$BOTTLE_JSON"
+          formula_file=$(brew edit --print-path "$FORMULA")
+          {
+            echo '```ruby'
+            sed -n '/^  bottle do/,/^  end/p' "$formula_file"
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
