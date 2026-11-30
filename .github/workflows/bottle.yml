@@ -40,9 +40,13 @@ jobs:
           local_file=$(jq -r '.[].bottle.tags[].local_filename' "$json")
           upload_file=$(jq -r '.[].bottle.tags[].filename' "$json")
           mv "$local_file" "$upload_file"
+          source_file="comskip-$version-source.tar.gz"
+          brew fetch --build-from-source "$FORMULA"
+          cp "$(brew --cache --build-from-source "$FORMULA")" "$source_file"
           {
             echo "RELEASE=$release"
             echo "UPLOAD_FILE=$upload_file"
+            echo "SOURCE_FILE=$source_file"
             echo "BOTTLE_JSON=$json"
           } >>"$GITHUB_ENV"
 
@@ -51,10 +55,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "$RELEASE" >/dev/null 2>&1; then
-            gh release create "$RELEASE" --title "$RELEASE bottles" \
-              --notes "Prebuilt comskip bottles for Homebrew."
+            notes="Prebuilt comskip bottles for Homebrew. comskip is licensed under"
+            notes+=" GPL-2.0-or-later. Its complete source is attached as $SOURCE_FILE."
+            notes+=" The build recipe is Formula/comskip.rb in this repository."
+            gh release create "$RELEASE" --title "$RELEASE bottles" --notes "$notes"
           fi
-          gh release upload "$RELEASE" "$UPLOAD_FILE" --clobber
+          gh release upload "$RELEASE" "$UPLOAD_FILE" "$SOURCE_FILE" --clobber
 
       - name: Print the bottle block
         run: |
