@@ -1,5 +1,6 @@
 # Commercial detector that TellyWave runs on recordings. Built from the upstream commit that
 # docker/Dockerfile and apple/scripts/build-mac-server-runtime.sh pin, against Homebrew's ffmpeg@7.
+# The bottle and its source are built by the tap's bottle workflow (docs/homebrew.md).
 class Comskip < Formula
   desc "Commercial break detector for recorded TV"
   homepage "https://github.com/erikkaashoek/Comskip"
@@ -7,6 +8,12 @@ class Comskip < Formula
   version "0.83"
   sha256 "70f10802d1404f87e96c0d0e0777570c1b0494beacf09ebf87999886acac32c1"
   license "GPL-2.0-or-later"
+
+  bottle do
+    root_url "https://github.com/paulmwhite/homebrew-tellywave/releases/download/comskip-0.83"
+    rebuild 1
+    sha256 cellar: :any, arm64_tahoe: "b8a0bdb8c6e5c86b4c3d1e3990088403aa742948ee8d07070f4f5746cb37f159"
+  end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
