@@ -3,8 +3,8 @@
 class Tellywave < Formula
   desc "Self-hosted live TV and DVR for UK Freeview households"
   homepage "https://tellywave.app"
-  url "https://tellywave.app/download/server/0.2.0-rc.1/tellywave-server-0.2.0-rc.1.tar.gz"
-  sha256 "d359bdef699700767e6ecd693c305de7a3b8ed383756dc43852bc04f04ad98bd"
+  url "https://tellywave.app/download/server/0.2.0/tellywave-server-0.2.0.tar.gz"
+  sha256 "18dbc7525968ada64649c114431b01493d899e99978348b556082d66abdea62f"
   license :cannot_represent
 
   depends_on "ffmpeg@7"
@@ -19,11 +19,12 @@ class Tellywave < Formula
     (bin/"tellywave-server").write <<~SH
       #!/bin/bash
       set -euo pipefail
+      export TELLYWAVE_INSTALL=homebrew
       export TELLYWAVE_CONFIG_DIR="${TELLYWAVE_CONFIG_DIR:-#{var}/tellywave}"
       export TELLYWAVE_FFMPEG="${TELLYWAVE_FFMPEG:-#{formula_opt_bin("ffmpeg@7")}/ffmpeg}"
       export TELLYWAVE_FFPROBE="${TELLYWAVE_FFPROBE:-#{formula_opt_bin("ffmpeg@7")}/ffprobe}"
       export TELLYWAVE_COMSKIP="${TELLYWAVE_COMSKIP:-#{formula_opt_bin("paulmwhite/tellywave/comskip")}/comskip}"
-      exec "#{formula_opt_bin("node@24")}/node" "#{opt_libexec}/server/src/main.ts"
+      exec "#{formula_opt_bin("node@24")}/node" "#{opt_libexec}/server/dist/main.js"
     SH
   end
 
@@ -48,9 +49,15 @@ class Tellywave < Formula
       To start at boot, with no one signed in (for an always-on Mac):
         sudo brew services start --sudo-service-user "$USER" tellywave
 
+      macOS asks for Local Network access on behalf of "node": allow it, or the server can't
+      find your tuner or be found by the apps. If you declined, turn on "node" under System
+      Settings > Privacy & Security > Local Network.
+
+      Quit the TellyWave Server app first if you have it: both use port 8355.
+
       Recordings go to #{var}/tellywave/recordings unless you choose another folder in the
       browser settings. The log is #{var}/log/tellywave.log. Settings in
-      ~/.homebrew/services/tellywave.env override the defaults. See docs/macos-server.md.
+      ~/.homebrew/services/tellywave.env override the defaults.
     EOS
   end
 
