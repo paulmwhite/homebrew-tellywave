@@ -3,8 +3,8 @@
 class Tellywave < Formula
   desc "Self-hosted live TV and DVR for UK Freeview households"
   homepage "https://tellywave.app"
-  url "https://tellywave.app/download/server/0.2.0/tellywave-server-0.2.0.tar.gz"
-  sha256 "18dbc7525968ada64649c114431b01493d899e99978348b556082d66abdea62f"
+  url "https://tellywave.app/download/server/0.3.0/tellywave-server-0.3.0.tar.gz"
+  sha256 "9c2221588046e5c54e22c2f182a5ac7b8b01ae4ba33661eb2d30f39a314d503a"
   license :cannot_represent
 
   depends_on "ffmpeg@7"
@@ -14,7 +14,7 @@ class Tellywave < Formula
 
   def install
     libexec.install Dir["*"]
-    prefix.install_symlink libexec/"NOTICE", libexec/"THIRD_PARTY_NOTICES"
+    prefix.install_symlink libexec/"NOTICE", libexec/"THIRD_PARTY_NOTICES", libexec/"EULA.txt"
 
     (bin/"tellywave-server").write <<~SH
       #!/bin/bash
