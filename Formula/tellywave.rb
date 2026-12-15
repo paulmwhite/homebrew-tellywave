@@ -3,8 +3,8 @@
 class Tellywave < Formula
   desc "Self-hosted live TV and DVR for UK Freeview households"
   homepage "https://tellywave.app"
-  url "https://tellywave.app/download/server/0.4.0/tellywave-server-0.4.0.tar.gz"
-  sha256 "8d35349886ebbd4491da03bada1a96e5d9ddf4567dfe2ea083626dd6b5771d6b"
+  url "https://tellywave.app/download/server/1.0.0/tellywave-server-1.0.0.tar.gz"
+  sha256 "862822bda4d91b0d0c4ecbfb577926cb685abb28bfc383ce1cf02613694a5bcb"
   license :cannot_represent
 
   depends_on "ffmpeg@7"
